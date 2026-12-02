@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Contactos - React</title>
+
+  <!-- Enlazamos nuestro archivo de estilos CSS -->
+  <link rel="stylesheet" href="estilos.css">
+
+  <!-- Script de Font Awesome para poder usar el ícono de persona -->
+  <script src="https://kit.fontawesome.com/8e862b355d.js" crossorigin="anonymous"></script>
+
+  <!-- Cargamos React 18 y Babel desde internet -->
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+</head>
+<body>
+  <!-- Caja vacía donde React va a dibujar toda la interfaz -->
+  <div id="root"></div>
+
+  <!-- Código React traducido por Babel en el navegador -->
+  <script type="text/babel">
+    // Sacamos useState y useEffect de React para manejar datos y cargar el JSON
+    const { useState, useEffect } = React;
+
+    // Arreglo de colores para que cada contacto tenga un color distinto en su ícono de persona
+    const COLORES_ICONOS = [
+      '#66bb6a', // Verde suave
+      '#5c85ad', // Azul pastel
+      '#e57373', // Coral suave
+      '#9575cd', // Morado pastel
+      '#ffb74d', // Naranja pastel
+      '#4db6ac'  // Turquesa pastel
+    ];
+
+    function App() {
+      // Estado "contactos": guarda la lista de contactos leída directamente desde contactos.json
+      const [contactos, setContactos] = useState([]);
+
+      // Estado "idSeleccionado": guarda el id del contacto al que el usuario le dio clic
+      const [idSeleccionado, setIdSeleccionado] = useState(null);
+
+      // useEffect se ejecuta una sola vez cuando se abre index.html
+      useEffect(() => {
+        // Leemos siempre el archivo contactos.json real
+        // Agregamos "?t=" + Date.now() para que el navegador no muestre una copia vieja en caché
+        fetch('contactos.json?t=' + Date.now())
+          .then((respuesta) => respuesta.json()) // Convertimos la respuesta a arreglo de JS
+          .then((datos) => {
+            setContactos(datos); // Mostramos los contactos en pantalla
+          })
+          .catch((error) => {
+            console.error('Error al cargar contactos.json:', error);
+          });
+      }, []); // [] indica que esto solo corre una vez al cargar la página
+
+      // Buscamos el contacto completo que corresponde al idSeleccionado
+      const contactoSeleccionado = contactos.find((c) => c.id === idSeleccionado) || null;
+
+      return (
+        <div className="contenedor">
+          {/* Barra superior en azul marino pastel con el título y el botón hacia crear.html */}
+          <header className="barra-superior">
+            <h1>Contactos</h1>
+
+            {/* Enlace con href que lleva al HTML de crear contacto */}
+            <a href="crear.html" className="boton boton-nuevo">
+              + Nuevo contacto
+            </a>
+          </header>
+
+          <main className="contenido">
+            {/* Si el usuario seleccionó un contacto, mostramos las opciones Editar y Eliminar */}
+            {contactoSeleccionado && (
+              <div className="barra-seleccion">
+                <span>
+                  Seleccionado:{' '}
+                  <strong>
+                    {contactoSeleccionado.nombre} {contactoSeleccionado.apellido}
+                  </strong>
+                </span>
+
+                <div className="acciones-seleccion">
+                  {/* Pasamos el id en el href (?id=...) para que editar.html sepa qué contacto editar */}
+                  <a
+                    href={'editar.html?id=' + contactoSeleccionado.id}
+                    className="boton boton-editar"
+                  >
+                    Editar
+                  </a>
+
+                  {/* Pasamos el id en el href (?id=...) para que eliminar.html sepa qué contacto borrar */}
+                  <a
+                    href={'eliminar.html?id=' + contactoSeleccionado.id}
+                    className="boton boton-eliminar"
+                  >
+                    Eliminar
+                  </a>
+                </div>
+              </div>
+            )}
+
+            {/* Si no hay contactos, mostramos un mensaje; si hay, los listamos con .map() */}
+            {contactos.length === 0 ? (
+              <div className="mensaje-vacio">
+                No hay contactos. Haz clic en <strong>+ Nuevo contacto</strong> para agregar uno.
+              </div>
+            ) : (
+              <div className="lista-contactos">
+                {contactos.map((contacto, indice) => {
+                  // Comprobamos si esta fila es la que está seleccionada
+                  const estaSeleccionado = contacto.id === idSeleccionado;
+
+                  // Elegimos un color diferente para cada contacto usando su posición en la lista
+                  const colorCirculo = COLORES_ICONOS[indice % COLORES_ICONOS.length];
+
+                  return (
+                    <div
+                      key={contacto.id}
+                      className={'fila-contacto ' + (estaSeleccionado ? 'seleccionado' : '')}
+                      onClick={() =>
+                        // Si ya estaba seleccionado lo deselecciona; si no, lo selecciona
+                        setIdSeleccionado(estaSeleccionado ? null : contacto.id)
+                      }
+                    >
+                      {/* Círculo de color con el ícono de Font Awesome */}
+                      {/* En React se escribe className en lugar de class */}
+                      <div className="icono-persona" style={{ backgroundColor: colorCirculo }}>
+                        <i className="fa-regular fa-circle-user"></i>
+                      </div>
+
+                      {/* Recuadro blanco/beige con el nombre, apellido y número */}
+                      <div className="tarjeta-contacto">
+                        <div>
+                          <span className="nombre-contacto">
+                            {contacto.nombre} {contacto.apellido}
+                          </span>
+                          <span className="numero-contacto">{contacto.numero}</span>
+                        </div>
+
+                        {estaSeleccionado && (
+                          <span className="etiqueta-seleccionado">Seleccionado</span>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </main>
+        </div>
+      );
+    }
+
+    // Dibujamos el componente App dentro del <div id="root"></div>
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+</body>
+</html>

@@ -1,0 +1,38 @@
+[
+    {
+        "id": 1,
+        "nombre": "Ana",
+        "apellido": "García",
+        "numero": "0991234567"
+    },
+    {
+        "id": 2,
+        "nombre": "Carlos",
+        "apellido": "Mendoza",
+        "numero": "0987654321"
+    },
+    {
+        "id": 3,
+        "nombre": "Lucía",
+        "apellido": "Torres",
+        "numero": "0974561230"
+    },
+    {
+        "id": 4,
+        "nombre": "Alejandra",
+        "apellido": "",
+        "numero": "0989534215"
+    },
+    {
+        "id": 5,
+        "nombre": "Andres",
+        "apellido": "Tapia",
+        "numero": "0915351837"
+    },
+    {
+        "id": 6,
+        "nombre": "Emy",
+        "apellido": "",
+        "numero": "0979787137"
+    }
+]

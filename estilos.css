@@ -1,0 +1,250 @@
+/* Quitamos márgenes por defecto del navegador */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+/* Fondo general de la página: celeste pastel clarito */
+body {
+  font-family: Arial, Helvetica, sans-serif;
+  background-color: #dff1fc;
+  color: #243447;
+  min-height: 100vh;
+  padding: 30px 15px;
+}
+
+/* Caja principal centrada ocupando buena parte de la pantalla */
+.contenedor {
+  width: 94%;
+  max-width: 920px;
+  min-height: 78vh;
+  margin: 0 auto;
+  background-color: #eef7fd;
+  border-radius: 16px;
+  border: 2px solid #c5dff0;
+  box-shadow: 0 6px 18px rgba(45, 70, 95, 0.14);
+  overflow: hidden;
+}
+
+/* Barra superior de contactos en azul marino pastel */
+.barra-superior {
+  background-color: #4e6e8e;
+  color: #ffffff;
+  padding: 22px 28px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.barra-superior h1 {
+  font-size: 1.8rem;
+}
+
+/* Estilo general para botones y enlaces <a> con aspecto de botón */
+.boton {
+  display: inline-block;
+  text-decoration: none;
+  border: none;
+  padding: 10px 16px;
+  border-radius: 8px;
+  font-size: 0.95rem;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.boton:hover {
+  opacity: 0.9;
+}
+
+/* Botón "+ Nuevo contacto" dentro de la barra superior */
+.boton-nuevo {
+  background-color: #fdfbf7;
+  color: #36526d;
+}
+
+/* Botón Editar */
+.boton-editar {
+  background-color: #5c85ad;
+  color: #ffffff;
+}
+
+/* Botón Eliminar */
+.boton-eliminar {
+  background-color: #d96b6b;
+  color: #ffffff;
+}
+
+/* Botón Guardar */
+.boton-guardar {
+  background-color: #4e6e8e;
+  color: #ffffff;
+}
+
+/* Botón Cancelar / Volver */
+.boton-cancelar {
+  background-color: #d6e4ee;
+  color: #2c4359;
+}
+
+/* Área interior debajo de la barra superior */
+.contenido {
+  padding: 26px 28px 32px;
+}
+
+/* Cuadro que aparece cuando seleccionas un contacto de la lista */
+.barra-seleccion {
+  background-color: #fdfbf7;
+  border: 2px solid #8fb3d4;
+  border-radius: 10px;
+  padding: 12px 15px;
+  margin-bottom: 18px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.acciones-seleccion {
+  display: flex;
+  gap: 10px;
+}
+
+/* Lista vertical de contactos */
+.lista-contactos {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* Cada fila tiene el ícono de persona a la izquierda y el recuadro al lado */
+.fila-contacto {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  cursor: pointer;
+}
+
+/* Círculo de color con el ícono de persona de Font Awesome */
+.icono-persona {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  font-size: 1.9rem;
+  flex-shrink: 0;
+}
+
+/* Recuadro blanco / beige con el nombre, apellido y número */
+.tarjeta-contacto {
+  flex: 1;
+  background-color: #fdfbf7; /* Blanco / beige */
+  border: 2px solid #dce8f2;
+  border-radius: 10px;
+  padding: 16px 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+/* Cuando haces clic en un contacto, su borde se resalta en azul marino pastel */
+.fila-contacto.seleccionado .tarjeta-contacto {
+  border-color: #4e6e8e;
+  background-color: #fffaf0;
+}
+
+.nombre-contacto {
+  font-size: 1.15rem;
+  font-weight: bold;
+  display: block;
+}
+
+.numero-contacto {
+  font-size: 1rem;
+  color: #5b7287;
+  display: block;
+  margin-top: 4px;
+}
+
+.etiqueta-seleccionado {
+  font-size: 0.8rem;
+  font-weight: bold;
+  background-color: #4e6e8e;
+  color: #ffffff;
+  padding: 4px 10px;
+  border-radius: 20px;
+}
+
+/* Caja para los formularios de Crear, Editar y Eliminar */
+.panel-formulario {
+  background-color: #fdfbf7;
+  border: 2px solid #dce8f2;
+  border-radius: 12px;
+  padding: 20px;
+}
+
+.panel-formulario h2 {
+  margin-bottom: 16px;
+  color: #36526d;
+}
+
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+.campo label {
+  font-weight: bold;
+  font-size: 0.92rem;
+}
+
+.campo input {
+  padding: 10px 12px;
+  border: 1.5px solid #b8cfe3;
+  border-radius: 8px;
+  font-size: 1rem;
+  background-color: #ffffff;
+}
+
+.botones-formulario {
+  display: flex;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.aviso-eliminar {
+  background-color: #fff2f2;
+  border: 1.5px solid #efb6b6;
+  border-radius: 8px;
+  padding: 14px;
+  margin-bottom: 16px;
+  color: #6b2d2d;
+  line-height: 1.5;
+}
+
+.mensaje-vacio {
+  text-align: center;
+  padding: 24px;
+  background-color: #fdfbf7;
+  border-radius: 10px;
+  color: #5b7287;
+}
+
+/* Cuadro rojo suave para mostrar mensajes de validación en los formularios */
+.mensaje-error {
+  background-color: #ffe8e8;
+  border: 1.5px solid #e08b8b;
+  color: #8a2424;
+  padding: 10px 14px;
+  border-radius: 8px;
+  margin-bottom: 14px;
+  font-size: 0.95rem;
+  font-weight: bold;
+}

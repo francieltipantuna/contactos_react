@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Editar Contacto - React</title>
+
+  <link rel="stylesheet" href="estilos.css">
+  <script src="https://kit.fontawesome.com/8e862b355d.js" crossorigin="anonymous"></script>
+
+  <!-- Cargamos React 18 y Babel desde CDN -->
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect } = React;
+
+    function EditarContacto() {
+      // 1. Sacamos el "id" que viene en la URL, por ejemplo: editar.html?id=1
+      const parametros = new URLSearchParams(window.location.search);
+      const idBuscado = Number(parametros.get('id'));
+
+      // Estados para la lista completa, los campos del formulario y saber si ya cargó el JSON
+      const [listaActual, setListaActual] = useState([]);
+      const [cargando, setCargando] = useState(true);
+      const [encontrado, setEncontrado] = useState(false);
+
+      const [nombre, setNombre] = useState('');
+      const [apellido, setApellido] = useState('');
+      const [numero, setNumero] = useState('');
+
+      // Estado para mostrar un mensaje de error si los datos no cumplen las validaciones
+      const [error, setError] = useState('');
+
+      // 2. Al abrir editar.html, leemos contactos.json y llenamos los campos del contacto seleccionado
+      useEffect(() => {
+        fetch('contactos.json?t=' + Date.now())
+          .then((respuesta) => respuesta.json())
+          .then((datos) => {
+            setListaActual(datos);
+            const contacto = datos.find((c) => c.id === idBuscado);
+
+            if (contacto) {
+              setEncontrado(true);
+              setNombre(contacto.nombre);
+              setApellido(contacto.apellido);
+              setNumero(contacto.numero);
+            }
+            setCargando(false);
+          })
+          .catch((error) => {
+            console.error('Error al leer contactos.json:', error);
+            setCargando(false);
+          });
+      }, []);
+
+      // 3. Función que valida los datos y guarda los cambios en contactos.json usando guardar.php
+      const guardarCambios = async (evento) => {
+        evento.preventDefault();
+
+        const nombreLimpio = nombre.trim();
+        const apellidoLimpio = apellido.trim();
+        const numeroLimpio = numero.trim();
+
+        // VALIDACIÓN 1: El nombre es obligatorio
+        if (nombreLimpio === '') {
+          setError('El nombre es obligatorio.');
+          return;
+        }
+
+        // VALIDACIÓN 2: El número debe tener solo dígitos (sin letras ni espacios)
+        if (!/^\d+$/.test(numeroLimpio)) {
+          setError('El número solo debe contener dígitos (del 0 al 9).');
+          return;
+        }
+
+        // VALIDACIÓN 3: El número en Ecuador debe tener exactamente 10 dígitos
+        if (numeroLimpio.length !== 10) {
+          setError('El número de teléfono debe tener exactamente 10 dígitos.');
+          return;
+        }
+
+        // VALIDACIÓN 4: El número celular de Ecuador debe empezar con "09"
+        if (!numeroLimpio.startsWith('09')) {
+          setError('El número de teléfono de Ecuador debe empezar con 09.');
+          return;
+        }
+
+        setError('');
+
+        // Recorremos todos los contactos y actualizamos solo el que tiene el mismo id
+        const listaActualizada = listaActual.map((c) => {
+          if (c.id === idBuscado) {
+            return {
+              id: c.id,
+              nombre: nombreLimpio,
+              apellido: apellidoLimpio,
+              numero: numeroLimpio
+            };
+          }
+          return c;
+        });
+
+        // Enviamos la lista actualizada a guardar.php para modificar el archivo contactos.json
+        await fetch('guardar.php', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(listaActualizada)
+        });
+
+        // Volvemos a la lista principal
+        window.location.href = 'index.html';
+      };
+
+      return (
+        <div className="contenedor">
+          <header className="barra-superior">
+            <h1>Contactos</h1>
+            <a href="index.html" className="boton boton-nuevo">
+              Volver a la lista
+            </a>
+          </header>
+
+          <main className="contenido">
+            <div className="panel-formulario">
+              <h2>Editar contacto</h2>
+
+              {cargando ? (
+                <p>Cargando contacto...</p>
+              ) : !encontrado ? (
+                <div>
+                  <p className="aviso-eliminar">No se encontró el contacto seleccionado.</p>
+                  <a href="index.html" className="boton boton-cancelar">
+                    Volver a la lista
+                  </a>
+                </div>
+              ) : (
+                <form onSubmit={guardarCambios}>
+                  {/* Si hay algún error de validación, lo mostramos aquí en rojo */}
+                  {error && <div className="mensaje-error">{error}</div>}
+
+                  <div className="campo">
+                    <label htmlFor="nombre">Nombre: *</label>
+                    <input
+                      id="nombre"
+                      type="text"
+                      value={nombre}
+                      onChange={(e) => setNombre(e.target.value)}
+                      required
+                    />
+                  </div>
+
+                  <div className="campo">
+                    <label htmlFor="apellido">Apellido (opcional):</label>
+                    <input
+                      id="apellido"
+                      type="text"
+                      value={apellido}
+                      onChange={(e) => setApellido(e.target.value)}
+                    />
+                  </div>
+
+                  <div className="campo">
+                    <label htmlFor="numero">Número (Ecuador - 10 dígitos, empieza con 09): *</label>
+                    <input
+                      id="numero"
+                      type="tel"
+                      maxLength={10}
+                      value={numero}
+                      onChange={(e) => setNumero(e.target.value)}
+                      required
+                    />
+                  </div>
+
+                  <div className="botones-formulario">
+                    <button type="submit" className="boton boton-guardar">
+                      Guardar cambios
+                    </button>
+                    <a href="index.html" className="boton boton-cancelar">
+                      Cancelar
+                    </a>
+                  </div>
+                </form>
+              )}
+            </div>
+          </main>
+        </div>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<EditarContacto />);
+  </script>
+</body>
+</html>

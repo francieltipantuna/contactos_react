@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Eliminar Contacto - React</title>
+
+  <link rel="stylesheet" href="estilos.css">
+  <script src="https://kit.fontawesome.com/8e862b355d.js" crossorigin="anonymous"></script>
+
+  <!-- Cargamos React 18 y Babel desde CDN -->
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect } = React;
+
+    function EliminarContacto() {
+      // 1. Sacamos el "id" que viene en la URL, por ejemplo: eliminar.html?id=1
+      const parametros = new URLSearchParams(window.location.search);
+      const idBuscado = Number(parametros.get('id'));
+
+      const [listaActual, setListaActual] = useState([]);
+      const [contactoEncontrado, setContactoEncontrado] = useState(null);
+      const [cargando, setCargando] = useState(true);
+
+      // 2. Al abrir eliminar.html, leemos contactos.json para mostrar los datos del contacto a borrar
+      useEffect(() => {
+        fetch('contactos.json?t=' + Date.now())
+          .then((respuesta) => respuesta.json())
+          .then((datos) => {
+            setListaActual(datos);
+            const contacto = datos.find((c) => c.id === idBuscado) || null;
+            setContactoEncontrado(contacto);
+            setCargando(false);
+          })
+          .catch((error) => {
+            console.error('Error al leer contactos.json:', error);
+            setCargando(false);
+          });
+      }, []);
+
+      // 3. Función que elimina el contacto y actualiza contactos.json con guardar.php
+      const confirmarEliminacion = async () => {
+        // Filtramos el arreglo para quedarnos con todos MENOS el contacto seleccionado
+        const nuevaLista = listaActual.filter((c) => c.id !== idBuscado);
+
+        // Enviamos la nueva lista a guardar.php para modificar el archivo contactos.json
+        await fetch('guardar.php', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(nuevaLista)
+        });
+
+        // Regresamos a la página principal
+        window.location.href = 'index.html';
+      };
+
+      return (
+        <div className="contenedor">
+          <header className="barra-superior">
+            <h1>Contactos</h1>
+            <a href="index.html" className="boton boton-nuevo">
+              Volver a la lista
+            </a>
+          </header>
+
+          <main className="contenido">
+            <div className="panel-formulario">
+              <h2>Eliminar contacto</h2>
+
+              {cargando ? (
+                <p>Cargando contacto...</p>
+              ) : !contactoEncontrado ? (
+                <div>
+                  <p className="aviso-eliminar">No se encontró el contacto seleccionado.</p>
+                  <a href="index.html" className="boton boton-cancelar">
+                    Volver a la lista
+                  </a>
+                </div>
+              ) : (
+                <div>
+                  <div className="aviso-eliminar">
+                    ¿Estás seguro de que deseas eliminar a{' '}
+                    <strong>
+                      {contactoEncontrado.nombre} {contactoEncontrado.apellido}
+                    </strong>{' '}
+                    (número: {contactoEncontrado.numero})?
+                  </div>
+
+                  <div className="botones-formulario">
+                    <button
+                      type="button"
+                      onClick={confirmarEliminacion}
+                      className="boton boton-eliminar"
+                    >
+                      Sí, eliminar
+                    </button>
+                    <a href="index.html" className="boton boton-cancelar">
+                      Cancelar
+                    </a>
+                  </div>
+                </div>
+              )}
+            </div>
+          </main>
+        </div>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<EliminarContacto />);
+  </script>
+</body>
+</html>

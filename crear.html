@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Crear Contacto - React</title>
+
+  <link rel="stylesheet" href="estilos.css">
+  <script src="https://kit.fontawesome.com/8e862b355d.js" crossorigin="anonymous"></script>
+
+  <!-- Cargamos React 18 y Babel desde CDN -->
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState } = React;
+
+    function CrearContacto() {
+      // Estados para guardar lo que el usuario escribe en cada campo del formulario
+      const [nombre, setNombre] = useState('');
+      const [apellido, setApellido] = useState('');
+      const [numero, setNumero] = useState('');
+
+      // Estado para mostrar un mensaje de error si los datos no cumplen las validaciones
+      const [error, setError] = useState('');
+
+      // Función asíncrona que valida los datos, lee contactos.json, agrega el nuevo contacto y guarda con guardar.php
+      const guardarNuevoContacto = async (evento) => {
+        // Evita que el formulario recargue la página automáticamente
+        evento.preventDefault();
+
+        const nombreLimpio = nombre.trim();
+        const apellidoLimpio = apellido.trim();
+        const numeroLimpio = numero.trim();
+
+        // VALIDACIÓN 1: El nombre es obligatorio
+        if (nombreLimpio === '') {
+          setError('El nombre es obligatorio.');
+          return;
+        }
+
+        // VALIDACIÓN 2: El número debe tener solo dígitos (sin letras ni espacios)
+        if (!/^\d+$/.test(numeroLimpio)) {
+          setError('El número solo debe contener dígitos (del 0 al 9).');
+          return;
+        }
+
+        // VALIDACIÓN 3: El número en Ecuador debe tener exactamente 10 dígitos
+        if (numeroLimpio.length !== 10) {
+          setError('El número de teléfono debe tener exactamente 10 dígitos.');
+          return;
+        }
+
+        // VALIDACIÓN 4: El número celular de Ecuador debe empezar con "09"
+        if (!numeroLimpio.startsWith('09')) {
+          setError('El número de teléfono de Ecuador debe empezar con 09.');
+          return;
+        }
+
+        // Si pasó todas las validaciones, limpiamos cualquier error anterior
+        setError('');
+
+        // 1. Leemos la lista actual directamente desde contactos.json
+        const respuesta = await fetch('contactos.json?t=' + Date.now());
+        const listaActual = await respuesta.json();
+
+        // 2. Calculamos un id corto y secuencial (1, 2, 3, 4...) 
+        let nuevoId = 1;
+        if (listaActual.length > 0) {
+          const idMaximo = Math.max(...listaActual.map((c) => c.id));
+          nuevoId = idMaximo + 1;
+        }
+
+        // 3. Creamos el nuevo objeto contacto (el apellido es opcional)
+        const nuevoContacto = {
+          id: nuevoId,
+          nombre: nombreLimpio,
+          apellido: apellidoLimpio,
+          numero: numeroLimpio
+        };
+
+        // 4. Agregamos el nuevo contacto al arreglo
+        const nuevaLista = [...listaActual, nuevoContacto];
+
+        // 5. Enviamos la lista actualizada a guardar.php para que sobrescriba contactos.json
+        await fetch('guardar.php', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(nuevaLista)
+        });
+
+        // 6. Regresamos a la página principal index.html
+        window.location.href = 'index.html';
+      };
+
+      return (
+        <div className="contenedor">
+          <header className="barra-superior">
+            <h1>Contactos</h1>
+            <a href="index.html" className="boton boton-nuevo">
+              Volver a la lista
+            </a>
+          </header>
+
+          <main className="contenido">
+            <div className="panel-formulario">
+              <h2>Crear nuevo contacto</h2>
+
+              {/* Si hay algún error de validación, lo mostramos aquí en rojo */}
+              {error && <div className="mensaje-error">{error}</div>}
+
+              <form onSubmit={guardarNuevoContacto}>
+                <div className="campo">
+                  <label htmlFor="nombre">Nombre: *</label>
+                  <input
+                    id="nombre"
+                    type="text"
+                    value={nombre}
+                    onChange={(e) => setNombre(e.target.value)}
+                    placeholder="Ej. María"
+                    required
+                  />
+                </div>
+
+                <div className="campo">
+                  <label htmlFor="apellido">Apellido (opcional):</label>
+                  <input
+                    id="apellido"
+                    type="text"
+                    value={apellido}
+                    onChange={(e) => setApellido(e.target.value)}
+                    placeholder="Ej. López"
+                  />
+                </div>
+
+                <div className="campo">
+                  <label htmlFor="numero">Número (Ecuador - 10 dígitos, empieza con 09): *</label>
+                  <input
+                    id="numero"
+                    type="tel"
+                    maxLength={10}
+                    value={numero}
+                    onChange={(e) => setNumero(e.target.value)}
+                    placeholder="Ej. 0991234567"
+                    required
+                  />
+                </div>
+
+                <div className="botones-formulario">
+                  <button type="submit" className="boton boton-guardar">
+                    Guardar contacto
+                  </button>
+                  <a href="index.html" className="boton boton-cancelar">
+                    Cancelar
+                  </a>
+                </div>
+              </form>
+            </div>
+          </main>
+        </div>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<CrearContacto />);
+  </script>
+</body>
+</html>
